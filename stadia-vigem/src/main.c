@@ -55,6 +55,12 @@ static struct tray tray =
         .tip = TEXT("Stadia Controller"),
         .menu = NULL};
 
+/**
+ * \brief Maps a byte value to a short value.
+ * \param value The byte value to map.
+ * \param inverted TRUE to invert the output value, FALSE otherwise.
+ * \return The mapped short value.
+ */
 SHORT FORCEINLINE _map_byte_to_short(BYTE value, BOOL inverted)
 {
     CHAR centered = value - 128;
@@ -69,6 +75,9 @@ SHORT FORCEINLINE _map_byte_to_short(BYTE value, BOOL inverted)
     return (SHORT)(32767 * centered / 127);
 }
 
+/**
+ * \brief Rebuilds the tray menu.
+ */
 static void rebuild_tray_menu()
 {
     struct tray_menu *prev_menu = tray.menu;
@@ -98,6 +107,11 @@ static void rebuild_tray_menu()
     free(prev_menu);
 }
 
+/**
+ * \brief Adds a new active device.
+ * \param path The path of the device to add.
+ * \return TRUE if the device was added successfully, FALSE otherwise.
+ */
 static BOOL add_device(LPTSTR path)
 {
     if (active_device_count == MAX_ACTIVE_DEVICE_COUNT)
@@ -170,6 +184,11 @@ static BOOL add_device(LPTSTR path)
     return TRUE;
 }
 
+/**
+ * \brief Removes an active device.
+ * \param controller The controller of the device to remove.
+ * \return TRUE if the device was removed successfully, FALSE otherwise.
+ */
 static BOOL remove_device(struct stadia_controller *controller)
 {
     BOOL removed = FALSE;
@@ -210,6 +229,9 @@ static BOOL remove_device(struct stadia_controller *controller)
     return removed;
 }
 
+/**
+ * \brief Refreshes the list of active devices.
+ */
 static void refresh_devices()
 {
     LPTSTR stadia_hw_path_filters[3] = {STADIA_USB_HW_FILTER, STADIA_BLT_HW_FILTER, NULL};
@@ -275,11 +297,21 @@ static void refresh_devices()
     }
 }
 
+/**
+ * \brief Callback for device change notifications.
+ * \param op The operation that occurred.
+ * \param path The path of the device that changed.
+ */
 static void device_change_cb(UINT op, LPTSTR path)
 {
     refresh_devices();
 }
 
+/**
+ * \brief Callback for Stadia controller updates.
+ * \param controller The controller that was updated.
+ * \param state The new state of the controller.
+ */
 static void stadia_controller_update_cb(struct stadia_controller *controller, struct stadia_state *state)
 {
     struct active_device *active_device = NULL;
@@ -327,6 +359,10 @@ static void stadia_controller_update_cb(struct stadia_controller *controller, st
     }
 }
 
+/**
+ * \brief Callback for Stadia controller stops.
+ * \param controller The controller that was stopped.
+ */
 static void stadia_controller_stop_cb(struct stadia_controller *controller)
 {
     LPTSTR ntf_text;
@@ -337,6 +373,15 @@ static void stadia_controller_stop_cb(struct stadia_controller *controller)
     }
 }
 
+/**
+ * \brief Callback for X360 notifications.
+ * \param client The ViGEm client.
+ * \param target The ViGEm target.
+ * \param large_motor The large motor value.
+ * \param small_motor The small motor value.
+ * \param led_number The LED number.
+ * \param user_data The user data.
+ */
 static void CALLBACK x360_notification_cb(PVIGEM_CLIENT client, PVIGEM_TARGET target, UCHAR large_motor,
                                           UCHAR small_motor, UCHAR led_number, LPVOID user_data)
 {
@@ -344,6 +389,10 @@ static void CALLBACK x360_notification_cb(PVIGEM_CLIENT client, PVIGEM_TARGET ta
     stadia_controller_set_vibration(active_device->controller, small_motor, large_motor);
 }
 
+/**
+ * \brief Callback for the refresh tray menu item.
+ * \param item The tray menu item.
+ */
 static void refresh_cb(struct tray_menu *item)
 {
     (void)item;
@@ -351,6 +400,10 @@ static void refresh_cb(struct tray_menu *item)
     refresh_devices();
 }
 
+/**
+ * \brief Callback for the quit tray menu item.
+ * \param item The tray menu item.
+ */
 static void quit_cb(struct tray_menu *item)
 {
     (void)item;
@@ -419,6 +472,7 @@ INT main()
         vigem_disconnect(vigem_client);
     }
     vigem_free(vigem_client);
+    free(tray_menu_device_count.text);
     free(tray.menu);
     return 0;
 }
